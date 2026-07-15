@@ -236,7 +236,7 @@
 
     <div class="card">
       <div class="q-label">Full name<span class="req">*</span></div>
-      <input type="text" id="fName" required>
+      <input type="password" id="fName" autocomplete="off" required>
     </div>
 
     <div class="card">
@@ -328,6 +328,7 @@
       <button type="submit" class="submit" id="submitBtn">Submit</button>
       <button type="button" class="clear-link" onclick="document.getElementById('regForm').reset()">Clear form</button>
     </div>
+    <div class="error" id="submitError" style="text-align:center;"></div>
 
     <div class="footer-note">
       By submitting, you confirm the details above are accurate.<br>
@@ -342,9 +343,42 @@
     <button onclick="resetForm()">Submit another response</button>
   </div>
 
+  <div style="text-align:center; margin-top:24px;">
+    <button type="button" onclick="openAdmin()" style="font-size:11px; color:var(--muted); background:none; border:none; text-decoration:underline; cursor:pointer; padding:4px;">Admin</button>
+  </div>
+
+  <div id="adminGate" style="display:none;">
+    <div class="card section-title">
+      <h2>Admin access</h2>
+      <p>Enter the passcode to view responses</p>
+    </div>
+    <div class="card">
+      <div class="q-label">Passcode</div>
+      <input type="password" id="adminPasscodeInput" autocomplete="off">
+      <div class="error" id="passcodeError">Incorrect passcode.</div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" class="submit" id="adminEnterBtn" onclick="checkPasscode()">Enter</button>
+        <button type="button" class="clear-link" onclick="closeAdmin()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminView" style="display:none;">
+    <div class="card section-title">
+      <h2>Responses</h2>
+      <p id="adminCount">Loading…</p>
+    </div>
+    <div id="adminList"></div>
+    <div style="text-align:center; margin-top:8px;">
+      <button type="button" class="clear-link" onclick="closeAdmin()">Close admin view</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyYh_1p67FVXMgpFCZSccnoY2bdh6vSjBBjEGYEbUWfwejU9Iy4Bc9Lr-h5Bk8nkjKQyg/exec';
+
 function resetForm() {
   document.getElementById('regForm').reset();
   document.getElementById('regForm').style.display = 'block';
@@ -354,6 +388,7 @@ function resetForm() {
 
 document.getElementById('regForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  document.getElementById('submitError').style.display = 'none';
 
   const emailInput = document.getElementById('fEmail');
   const emailError = document.getElementById('emailError');
@@ -383,28 +418,166 @@ document.getElementById('regForm').addEventListener('submit', async (e) => {
   const key = 'registration:' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
 
   try {
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(entry)
+    });
+
+    // Also keep a local/artifact copy as a backup
     if (window.storage && typeof window.storage.set === 'function') {
-      // Running inside Claude.ai — use built-in persistent storage
-      const result = await window.storage.set(key, JSON.stringify(entry), true);
-      if (!result) throw new Error('Storage returned no result');
+      await window.storage.set(key, JSON.stringify(entry), true).catch(() => {});
     } else {
-      // Running as a standalone file / on your own hosting — fall back to
-      // the browser's local storage so the form still works.
       const existing = JSON.parse(localStorage.getItem('registrations') || '[]');
       existing.push(entry);
       localStorage.setItem('registrations', JSON.stringify(existing));
     }
+
     document.getElementById('regForm').style.display = 'none';
     document.getElementById('successView').style.display = 'block';
     window.scrollTo({top: 0, behavior: 'smooth'});
   } catch (err) {
     console.error('Failed to save registration:', err);
-    alert('Submission failed: ' + err.message + '\n\nOpen the browser console (F12) for more detail.');
+    const errBox = document.getElementById('submitError');
+    errBox.textContent = 'Submission failed: ' + err.message;
+    errBox.style.display = 'block';
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Submit';
   }
 });
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : str;
+  return div.innerHTML;
+}
+
+async function openAdmin() {
+  document.getElementById('regForm').style.display = 'none';
+  document.getElementById('successView').style.display = 'none';
+  document.getElementById('adminView').style.display = 'none';
+  document.getElementById('adminGate').style.display = 'block';
+  document.getElementById('passcodeError').style.display = 'none';
+  document.getElementById('adminPasscodeInput').value = '';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  document.getElementById('adminPasscodeInput').focus();
+}
+
+function checkPasscode() {
+  const input = document.getElementById('adminPasscodeInput');
+  const errorEl = document.getElementById('passcodeError');
+  const enterBtn = document.getElementById('adminEnterBtn');
+
+  enterBtn.disabled = true;
+  enterBtn.textContent = 'Checking…';
+  errorEl.style.display = 'none';
+
+  const callbackName = 'adminCb_' + Date.now();
+  const script = document.createElement('script');
+  let settled = false;
+
+  const cleanup = () => {
+    delete window[callbackName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+  };
+
+  const timeout = setTimeout(() => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    errorEl.textContent = 'Could not reach the sheet. Try again.';
+    errorEl.style.display = 'block';
+    enterBtn.disabled = false;
+    enterBtn.textContent = 'Enter';
+  }, 10000);
+
+  window[callbackName] = (data) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timeout);
+    cleanup();
+    enterBtn.disabled = false;
+    enterBtn.textContent = 'Enter';
+
+    if (data.error) {
+      errorEl.textContent = 'Incorrect passcode.';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    document.getElementById('adminGate').style.display = 'none';
+    document.getElementById('adminView').style.display = 'block';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    renderAdminRows(data.rows || []);
+  };
+
+  script.onerror = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timeout);
+    cleanup();
+    errorEl.textContent = 'Could not reach the sheet. Try again.';
+    errorEl.style.display = 'block';
+    enterBtn.disabled = false;
+    enterBtn.textContent = 'Enter';
+  };
+
+  script.src = SHEET_URL + '?key=' + encodeURIComponent(input.value) + '&callback=' + callbackName;
+  document.body.appendChild(script);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const pinInput = document.getElementById('adminPasscodeInput');
+  if (pinInput) {
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); checkPasscode(); }
+    });
+  }
+});
+
+function closeAdmin() {
+  document.getElementById('adminGate').style.display = 'none';
+  document.getElementById('adminView').style.display = 'none';
+  document.getElementById('regForm').style.display = 'block';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function renderAdminRows(rows) {
+  const listEl = document.getElementById('adminList');
+  const countEl = document.getElementById('adminCount');
+
+  countEl.textContent = rows.length + ' response' + (rows.length === 1 ? '' : 's');
+
+  if (rows.length === 0) {
+    listEl.innerHTML = '<div class="card">No responses yet.</div>';
+    return;
+  }
+
+  const sorted = rows.slice().reverse(); // newest first
+
+  listEl.innerHTML = sorted.map(r => `
+    <div class="card">
+      <div style="font-weight:500; margin-bottom:4px;">${escapeHtml(r.Name)}</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        ${r.Timestamp ? new Date(r.Timestamp).toLocaleString() : ''}
+      </div>
+      <div style="font-size:13px; line-height:1.7;">
+        <div><strong>Email:</strong> ${escapeHtml(r.Email)}</div>
+        <div><strong>Calling number:</strong> ${escapeHtml(r.Phone)}</div>
+        <div><strong>WhatsApp:</strong> ${escapeHtml(r.WhatsApp) || '—'}</div>
+        <div><strong>College:</strong> ${escapeHtml(r.College)}</div>
+        <div><strong>Branch:</strong> ${escapeHtml(r.Branch)}</div>
+        <div><strong>Year:</strong> ${escapeHtml(r.Year)}</div>
+        <div><strong>CGPA:</strong> ${escapeHtml(r.CGPA)}</div>
+        <div><strong>CR number:</strong> ${escapeHtml(r['CR Number']) || '—'}</div>
+        <div><strong>Domain:</strong> ${escapeHtml(r.Domain)}</div>
+        <div><strong>Background:</strong> ${escapeHtml(r.Background)}</div>
+      </div>
+    </div>
+  `).join('');
+}
 </script>
 </body>
 </html>
