@@ -1,166 +1,410 @@
-<!doctype html>
-<!--
-/*
- *
- * Copyright Google Inc.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
--->
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="description" content="">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Google Sign-In Sample</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training & Placement Program Registration</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
 
-  <!-- Google Sign-In -->
-  <meta name="google-signin-client_id" content="{{client_id}}">
+  :root {
+    --accent: #673ab7;
+    --accent-dark: #512da8;
+    --accent-soft: #f3edfb;
+    --ink: #202124;
+    --muted: #5f6368;
+    --line: #dadce0;
+    --bg: #f0ebf8;
+    --error: #d93025;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Roboto', sans-serif;
+    padding: 0 0 60px;
+  }
+  .wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 
-  <script src="bower_components/webcomponentsjs/webcomponents-lite.min.js"></script>
-  <script src="https://apis.google.com/js/api.js"></script>
+  .topband {
+    height: 10px;
+    background: linear-gradient(90deg, var(--accent), #9575cd);
+  }
 
-  <link rel="import" href="elements.html">
-  <style is="shared-style">
-    paper-button {
-      background-color: --var(light-primary-color);
-    }
-    .profile img {
-      clip-path: circle(50% at 50% 50%);
-      -webkit-clip-path: circle(50% at 50% 50%);
-      -moz-clip-path: circle(50% at 50% 50%);
-      -o-clip-path: circle(50% at 50% 50%);
-    }
-    #gsignin {
-      cursor: pointer;
-    }
-    #toast {
-      color: white;
-    }
-  </style>
+  .header {
+    background: white;
+    border: 1px solid var(--line);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 28px 24px 24px;
+    margin-bottom: 16px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 400;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .required-note {
+    color: var(--error);
+    font-size: 13px;
+    margin-top: 16px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .card.section-title {
+    border-left: 4px solid var(--accent);
+    padding: 18px 22px;
+  }
+  .section-title h2 {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 4px;
+  }
+  .section-title p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .q-label {
+    font-size: 15px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+  .q-label .req { color: var(--error); margin-left: 2px; }
+
+  input, select {
+    width: 100%;
+    font-family: 'Roboto', sans-serif;
+    font-size: 15px;
+    padding: 8px 2px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 7px;
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%235f6368' viewBox='0 0 24 24'><path d='M7 10l5 5 5-5z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 4px center;
+    padding-right: 22px;
+  }
+  select:invalid { color: var(--muted); }
+
+  .error {
+    color: var(--error);
+    font-size: 12px;
+    margin-top: 6px;
+    display: none;
+  }
+
+  .submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px 40px;
+  }
+  .submit {
+    padding: 10px 26px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s, box-shadow .15s;
+  }
+  .submit:hover { background: var(--accent-dark); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .clear-link {
+    color: var(--accent-dark);
+    font-size: 13px;
+    font-weight: 500;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .success {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-align: center;
+    padding: 56px 24px;
+  }
+  .success .check {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    font-size: 28px;
+  }
+  .success h2 { font-size: 20px; font-weight: 400; margin-bottom: 8px; }
+  .success p { color: var(--muted); margin-bottom: 22px; font-size: 14px; }
+  .success button {
+    background: white;
+    color: var(--accent-dark);
+    border: 1px solid var(--line);
+    padding: 9px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .success button:hover { background: var(--accent-soft); }
+
+  @media (max-width: 480px) {
+    .wrap { padding: 0 10px; }
+    .header, .card { padding: 18px 16px; border-radius: 4px; }
+    .topband { border-radius: 0; }
+    h1 { font-size: 20px; }
+  }
+</style>
 </head>
+<body>
+<div class="topband"></div>
+<div class="wrap">
 
-<body unresolved class="fullbleed layout vertical">
-{% raw %} <template id="app" is="dom-bind">
-    <paper-dialog id="dialog" modal>
-      <h2>Please sign-in</h2>
-      <div id="gsignin" on-tap="signIn">
-        <img src="google_signin.png" />
-      </div>
-    </paper-dialog>
+  <div class="header">
+    <div class="badge">STUDENT REGISTRATION</div>
+    <h1>Training &amp; Placement Program</h1>
+    <p class="desc">
+      Register below to be considered for the upcoming training and placement
+      program. Please fill in your details accurately — this information will
+      be used to match you with the right domain track and to contact you
+      about next steps.
+    </p>
+    <div class="required-note">* Indicates required question</div>
+  </div>
 
-    <paper-drawer-panel id="paperDrawerPanel">
-      <!-- Drawer Scroll Header Panel -->
-      <paper-scroll-header-panel drawer fixed>
+  <form id="regForm">
 
-        <!-- Drawer Toolbar -->
-        <paper-toolbar id="drawerToolbar">
-          <span class="paper-font-title">Menu</span>
-        </paper-toolbar>
+    <div class="card section-title">
+      <h2>Contact details</h2>
+      <p>How we'll reach you</p>
+    </div>
 
-        <paper-menu selected="[[selected]]">
-          <paper-item><a href="?mode=introduction">Introduction to Google Sign-In</a></paper-item>
-          <paper-item><a href="?mode=authentication_with_backends">Authentication with backends</a></paper-item>
-          <paper-item><a href="?mode=authorization_client">Authorization on Client</a></paper-item>
-          <paper-item><a href="?mode=authorization_server">Authorization on Server</a></paper-item>
-        </paper-menu>
+    <div class="card">
+      <div class="q-label">Full name<span class="req">*</span></div>
+      <input type="text" id="fName" required>
+    </div>
 
-      </paper-scroll-header-panel>
+    <div class="card">
+      <div class="q-label">Email address<span class="req">*</span></div>
+      <input type="email" id="fEmail" required>
+      <div class="error" id="emailError">Enter a valid email address.</div>
+    </div>
 
-      <!-- Main Area -->
-      <paper-scroll-header-panel main>
+    <div class="card">
+      <div class="q-label">Calling number<span class="req">*</span></div>
+      <input type="tel" id="fPhone" required>
+    </div>
 
-        <!-- Main Toolbar -->
-        <paper-toolbar id="mainToolbar">
-          <paper-icon-button id="paperToggle" icon="menu" paper-drawer-toggle></paper-icon-button>
+    <div class="card">
+      <div class="q-label">WhatsApp number <span style="color:var(--muted); font-weight:400;">(if different)</span></div>
+      <input type="tel" id="fWhatsapp">
+    </div>
 
-          <!-- Application name -->
-          <div class="title app-name flex">Google Sign-In Sample</div>
+    <div class="card section-title">
+      <h2>Academic details</h2>
+      <p>About your college and course</p>
+    </div>
 
-          <!-- Toolbar icons -->
-          <template is="dom-if" if="[[!profile]]">
-            <paper-button on-tap="openDialog" raised>Sign In</paper-button>
-          </template>
-          <template is="dom-if" if="[[profile]]">
-            <paper-button on-tap="signOut" raised>Sign Out</paper-button>
-          </template>
+    <div class="card">
+      <div class="q-label">College name<span class="req">*</span></div>
+      <input type="text" id="fCollege" required>
+    </div>
 
-        </paper-toolbar>
+    <div class="card">
+      <div class="q-label">Branch<span class="req">*</span></div>
+      <input type="text" id="fBranch" placeholder="e.g. CSE, ECE, Mechanical" required>
+    </div>
 
-        <!-- Main Content -->
-        <div class="content">
-          <section>
-            <template is="dom-if" if="[[profile]]">
-              <div class="profile layout center vertical">
-                <h2>Welcome back! <span>[[profile.name]]</span></h2>
-                <div class="flex">
-                  <img src="[[profile.imageUrl]]"/>
-                </div>
-              </div>
-            </template>
-          </section>{% endraw %}
-{% if mode == 'authorization_client' or mode == 'authorization_server' %}
-          <!-- below part is only displayed when 'Authorization' mode -->
-          <section>
-            <template is="dom-if" if="[[profile]]">
-              <paper-button raised on-tap="authorize">Read files from Google Drive</paper-button>
-            </template>
-            <template is="dom-if" if="[[files.length]]">
-              <table>
-                <tr>
-                  <th> Title </th>
-                  <th> Last Modified </th>
-                </tr>
-                <template is="dom-repeat" items="[[files]]">
-                  <tr>
-                    <td>
-                      <a href="[[item.webViewLink]]" target="_blank">[[item.name]]</a>
-                    </td>
-                    <td>[[item.modifiedTime]]</td>
-                  </tr>
-                </template>
-              </table>
-            </template>
-          </section>
-{% endif %}
-        </div>
-      </paper-scroll-header-panel>
-    </paper-drawer-panel>
-    <paper-toast id="toast" duration="3000"></paper-toast>
-  </template>
+    <div class="card">
+      <div class="q-label">Year of study<span class="req">*</span></div>
+      <select id="fYear" required>
+        <option value="" disabled selected>Choose</option>
+        <option>1st Year</option>
+        <option>2nd Year</option>
+        <option>3rd Year</option>
+        <option>4th Year</option>
+        <option>Final Year</option>
+      </select>
+    </div>
 
-  <script src="scripts/app.js"></script>
-  <script src="scripts/{{mode}}.js"></script>
-  <script>
-    app.mode = '{{mode}}';
-    switch (app.mode) {
-      case 'authentication_with_backends':
-        app.selected = 1;
-        app.link = '';
-        break;
-      case 'authorization_client':
-        app.selected = 2;
-        app.link = '';
-        break;
-      case 'authorization_server':
-        app.selected = 3;
-        app.link = '';
-        break;
-      default:
-        app.selected = 0;
-        app.link = '';
-        break;
+    <div class="card">
+      <div class="q-label">Last semester CGPA<span class="req">*</span></div>
+      <input type="number" id="fCgpa" step="0.01" min="0" max="10" required>
+    </div>
+
+    <div class="card">
+      <div class="q-label">Class representative number <span style="color:var(--muted); font-weight:400;">(if applicable)</span></div>
+      <input type="tel" id="fCr">
+    </div>
+
+    <div class="card section-title">
+      <h2>Interest &amp; background</h2>
+      <p>Helps us place you on the right track</p>
+    </div>
+
+    <div class="card">
+      <div class="q-label">Interested domain<span class="req">*</span></div>
+      <select id="fDomain" required>
+        <option value="" disabled selected>Choose</option>
+        <option>Web Development</option>
+        <option>Data Science / AI-ML</option>
+        <option>Cloud Computing</option>
+        <option>Cybersecurity</option>
+        <option>Mobile App Development</option>
+        <option>UI/UX Design</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="q-label">Which background<span class="req">*</span></div>
+      <select id="fBackground" required>
+        <option value="" disabled selected>Choose</option>
+        <option>Engineering</option>
+        <option>Computer Applications (BCA/MCA)</option>
+        <option>Science (B.Sc/M.Sc)</option>
+        <option>Commerce / Management</option>
+        <option>Arts / Humanities</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="submit-row">
+      <button type="submit" class="submit" id="submitBtn">Submit</button>
+      <button type="button" class="clear-link" onclick="document.getElementById('regForm').reset()">Clear form</button>
+    </div>
+
+    <div class="footer-note">
+      By submitting, you confirm the details above are accurate.<br>
+      Never submit passwords through this form.
+    </div>
+  </form>
+
+  <div class="success" id="successView" style="display:none">
+    <div class="check">&#10003;</div>
+    <h2>You're registered</h2>
+    <p>Your response has been recorded. We'll reach out with next steps.</p>
+    <button onclick="resetForm()">Submit another response</button>
+  </div>
+
+</div>
+
+<script>
+function resetForm() {
+  document.getElementById('regForm').reset();
+  document.getElementById('regForm').style.display = 'block';
+  document.getElementById('successView').style.display = 'none';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+document.getElementById('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const emailInput = document.getElementById('fEmail');
+  const emailError = document.getElementById('emailError');
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value);
+  emailError.style.display = emailValid ? 'none' : 'block';
+  if (!emailValid) { emailInput.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+
+  const submitBtn = document.getElementById('submitBtn');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Submitting…';
+
+  const entry = {
+    name: document.getElementById('fName').value.trim(),
+    email: emailInput.value.trim(),
+    phone: document.getElementById('fPhone').value.trim(),
+    whatsapp: document.getElementById('fWhatsapp').value.trim(),
+    college: document.getElementById('fCollege').value.trim(),
+    branch: document.getElementById('fBranch').value.trim(),
+    year: document.getElementById('fYear').value,
+    cgpa: document.getElementById('fCgpa').value,
+    crNumber: document.getElementById('fCr').value.trim(),
+    domain: document.getElementById('fDomain').value,
+    background: document.getElementById('fBackground').value,
+    submittedAt: new Date().toISOString()
+  };
+
+  const key = 'registration:' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+
+  try {
+    if (window.storage && typeof window.storage.set === 'function') {
+      // Running inside Claude.ai — use built-in persistent storage
+      const result = await window.storage.set(key, JSON.stringify(entry), true);
+      if (!result) throw new Error('Storage returned no result');
+    } else {
+      // Running as a standalone file / on your own hosting — fall back to
+      // the browser's local storage so the form still works.
+      const existing = JSON.parse(localStorage.getItem('registrations') || '[]');
+      existing.push(entry);
+      localStorage.setItem('registrations', JSON.stringify(existing));
     }
-  </script>
+    document.getElementById('regForm').style.display = 'none';
+    document.getElementById('successView').style.display = 'block';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  } catch (err) {
+    console.error('Failed to save registration:', err);
+    alert('Submission failed: ' + err.message + '\n\nOpen the browser console (F12) for more detail.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Submit';
+  }
+});
+</script>
 </body>
 </html>
