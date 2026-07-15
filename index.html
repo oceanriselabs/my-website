@@ -1,357 +1,166 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<!--
+/*
+ *
+ * Copyright Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+-->
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Feedback Form</title>
-<style>
-  :root {
-    --ink: #1c1b1a;
-    --paper: #fbfaf8;
-    --line: #d9d5cd;
-    --accent: #2f5d50;
-    --accent-soft: #e4ede9;
-    --muted: #706a60;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: 'Georgia', 'Iowan Old Style', serif;
-    display: flex;
-    justify-content: center;
-    padding: 48px 20px;
-  }
-  .wrap { width: 100%; max-width: 620px; }
-  .eyebrow {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 8px;
-  }
-  h1 {
-    font-size: 34px;
-    margin: 0 0 6px;
-    font-weight: 500;
-  }
-  .sub {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    color: var(--muted);
-    margin-bottom: 32px;
-    font-size: 15px;
-  }
-  .tabs {
-    display: flex;
-    gap: 4px;
-    margin-bottom: 28px;
-    border-bottom: 1px solid var(--line);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
-  .tab {
-    padding: 10px 16px;
-    cursor: pointer;
-    font-size: 14px;
-    color: var(--muted);
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-  }
-  .tab.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-    font-weight: 600;
-  }
-  .card {
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 32px;
-  }
-  label {
-    display: block;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: var(--ink);
-  }
-  .field { margin-bottom: 22px; }
-  input, textarea, select {
-    width: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 15px;
-    padding: 10px 12px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: var(--paper);
-    color: var(--ink);
-  }
-  input:focus, textarea:focus, select:focus {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-    background: white;
-  }
-  textarea { resize: vertical; min-height: 90px; }
-  .rating { display: flex; gap: 8px; }
-  .rating button {
-    width: 40px; height: 40px;
-    border: 1px solid var(--line);
-    background: var(--paper);
-    border-radius: 3px;
-    cursor: pointer;
-    font-size: 15px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
-  .rating button.selected {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-  }
-  .submit {
-    width: 100%;
-    padding: 13px;
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: 3px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 8px;
-  }
-  .submit:hover { opacity: 0.92; }
-  .submit:disabled { opacity: 0.5; cursor: not-allowed; }
-  .note {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 14px;
-  }
-  .success {
-    text-align: center;
-    padding: 40px 20px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
-  .success h2 { font-family: Georgia, serif; font-size: 24px; margin-bottom: 8px; }
-  .success p { color: var(--muted); margin-bottom: 20px; }
-  .success button {
-    background: var(--accent-soft);
-    color: var(--accent);
-    border: none;
-    padding: 9px 18px;
-    border-radius: 3px;
-    cursor: pointer;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-weight: 600;
-  }
-  .response {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    border-bottom: 1px solid var(--line);
-    padding: 16px 0;
-  }
-  .response:last-child { border-bottom: none; }
-  .response .name { font-weight: 700; font-size: 14px; }
-  .response .time { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
-  .response .msg { font-size: 14px; line-height: 1.5; }
-  .response .stars { color: var(--accent); font-size: 13px; margin-top: 4px; }
-  .empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 30px 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 14px;
-  }
-  .error {
-    color: #b3441f;
-    font-size: 13px;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    margin-top: 6px;
-    display: none;
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="description" content="">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Sign-In Sample</title>
+
+  <!-- Google Sign-In -->
+  <meta name="google-signin-client_id" content="{{client_id}}">
+
+  <script src="bower_components/webcomponentsjs/webcomponents-lite.min.js"></script>
+  <script src="https://apis.google.com/js/api.js"></script>
+
+  <link rel="import" href="elements.html">
+  <style is="shared-style">
+    paper-button {
+      background-color: --var(light-primary-color);
+    }
+    .profile img {
+      clip-path: circle(50% at 50% 50%);
+      -webkit-clip-path: circle(50% at 50% 50%);
+      -moz-clip-path: circle(50% at 50% 50%);
+      -o-clip-path: circle(50% at 50% 50%);
+    }
+    #gsignin {
+      cursor: pointer;
+    }
+    #toast {
+      color: white;
+    }
+  </style>
 </head>
-<body>
-<div class="wrap">
-  <div class="eyebrow">Feedback</div>
-  <h1>Tell us what you think</h1>
-  <div class="sub">Every response is saved automatically — nothing to submit twice.</div>
 
-  <div class="tabs">
-    <div class="tab active" id="tabForm" onclick="showTab('form')">Fill out form</div>
-    <div class="tab" id="tabResponses" onclick="showTab('responses')">View responses (<span id="countBadge">0</span>)</div>
-  </div>
+<body unresolved class="fullbleed layout vertical">
+{% raw %} <template id="app" is="dom-bind">
+    <paper-dialog id="dialog" modal>
+      <h2>Please sign-in</h2>
+      <div id="gsignin" on-tap="signIn">
+        <img src="google_signin.png" />
+      </div>
+    </paper-dialog>
 
-  <div class="card" id="formCard">
-    <form id="feedbackForm">
-      <div class="field">
-        <label for="fName">Name *</label>
-        <input type="text" id="fName" required>
-      </div>
-      <div class="field">
-        <label for="fEmail">Email *</label>
-        <input type="email" id="fEmail" required>
-        <div class="error" id="emailError">Please enter a valid email.</div>
-      </div>
-      <div class="field">
-        <label for="fPhone">Phone (optional)</label>
-        <input type="tel" id="fPhone">
-      </div>
-      <div class="field">
-        <label>How would you rate your experience? *</label>
-        <div class="rating" id="ratingGroup">
-          <button type="button" data-val="1">1</button>
-          <button type="button" data-val="2">2</button>
-          <button type="button" data-val="3">3</button>
-          <button type="button" data-val="4">4</button>
-          <button type="button" data-val="5">5</button>
+    <paper-drawer-panel id="paperDrawerPanel">
+      <!-- Drawer Scroll Header Panel -->
+      <paper-scroll-header-panel drawer fixed>
+
+        <!-- Drawer Toolbar -->
+        <paper-toolbar id="drawerToolbar">
+          <span class="paper-font-title">Menu</span>
+        </paper-toolbar>
+
+        <paper-menu selected="[[selected]]">
+          <paper-item><a href="?mode=introduction">Introduction to Google Sign-In</a></paper-item>
+          <paper-item><a href="?mode=authentication_with_backends">Authentication with backends</a></paper-item>
+          <paper-item><a href="?mode=authorization_client">Authorization on Client</a></paper-item>
+          <paper-item><a href="?mode=authorization_server">Authorization on Server</a></paper-item>
+        </paper-menu>
+
+      </paper-scroll-header-panel>
+
+      <!-- Main Area -->
+      <paper-scroll-header-panel main>
+
+        <!-- Main Toolbar -->
+        <paper-toolbar id="mainToolbar">
+          <paper-icon-button id="paperToggle" icon="menu" paper-drawer-toggle></paper-icon-button>
+
+          <!-- Application name -->
+          <div class="title app-name flex">Google Sign-In Sample</div>
+
+          <!-- Toolbar icons -->
+          <template is="dom-if" if="[[!profile]]">
+            <paper-button on-tap="openDialog" raised>Sign In</paper-button>
+          </template>
+          <template is="dom-if" if="[[profile]]">
+            <paper-button on-tap="signOut" raised>Sign Out</paper-button>
+          </template>
+
+        </paper-toolbar>
+
+        <!-- Main Content -->
+        <div class="content">
+          <section>
+            <template is="dom-if" if="[[profile]]">
+              <div class="profile layout center vertical">
+                <h2>Welcome back! <span>[[profile.name]]</span></h2>
+                <div class="flex">
+                  <img src="[[profile.imageUrl]]"/>
+                </div>
+              </div>
+            </template>
+          </section>{% endraw %}
+{% if mode == 'authorization_client' or mode == 'authorization_server' %}
+          <!-- below part is only displayed when 'Authorization' mode -->
+          <section>
+            <template is="dom-if" if="[[profile]]">
+              <paper-button raised on-tap="authorize">Read files from Google Drive</paper-button>
+            </template>
+            <template is="dom-if" if="[[files.length]]">
+              <table>
+                <tr>
+                  <th> Title </th>
+                  <th> Last Modified </th>
+                </tr>
+                <template is="dom-repeat" items="[[files]]">
+                  <tr>
+                    <td>
+                      <a href="[[item.webViewLink]]" target="_blank">[[item.name]]</a>
+                    </td>
+                    <td>[[item.modifiedTime]]</td>
+                  </tr>
+                </template>
+              </table>
+            </template>
+          </section>
+{% endif %}
         </div>
-      </div>
-      <div class="field">
-        <label for="fMessage">Your message *</label>
-        <textarea id="fMessage" required placeholder="What's on your mind?"></textarea>
-      </div>
-      <button type="submit" class="submit" id="submitBtn">Submit response</button>
-      <div class="note">Responses are visible to anyone who opens this form (this is a shared/demo form).</div>
-    </form>
+      </paper-scroll-header-panel>
+    </paper-drawer-panel>
+    <paper-toast id="toast" duration="3000"></paper-toast>
+  </template>
 
-    <div class="success" id="successView" style="display:none">
-      <h2>Thanks — got it.</h2>
-      <p>Your response has been recorded.</p>
-      <button onclick="resetForm()">Submit another response</button>
-    </div>
-  </div>
-
-  <div class="card" id="responsesCard" style="display:none">
-    <div id="responsesList"><div class="empty">Loading responses…</div></div>
-  </div>
-</div>
-
-<script>
-let selectedRating = null;
-
-document.querySelectorAll('#ratingGroup button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#ratingGroup button').forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
-    selectedRating = btn.dataset.val;
-  });
-});
-
-function showTab(tab) {
-  document.getElementById('tabForm').classList.toggle('active', tab === 'form');
-  document.getElementById('tabResponses').classList.toggle('active', tab === 'responses');
-  document.getElementById('formCard').style.display = tab === 'form' ? 'block' : 'none';
-  document.getElementById('responsesCard').style.display = tab === 'responses' ? 'block' : 'none';
-  if (tab === 'responses') loadResponses();
-}
-
-function resetForm() {
-  document.getElementById('feedbackForm').reset();
-  document.getElementById('feedbackForm').style.display = 'block';
-  document.getElementById('successView').style.display = 'none';
-  document.querySelectorAll('#ratingGroup button').forEach(b => b.classList.remove('selected'));
-  selectedRating = null;
-}
-
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
-
-document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const emailInput = document.getElementById('fEmail');
-  const emailError = document.getElementById('emailError');
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value);
-  emailError.style.display = emailValid ? 'none' : 'block';
-  if (!emailValid) return;
-
-  if (!selectedRating) {
-    alert('Please select a rating.');
-    return;
-  }
-
-  const submitBtn = document.getElementById('submitBtn');
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Submitting…';
-
-  const entry = {
-    name: document.getElementById('fName').value.trim(),
-    email: emailInput.value.trim(),
-    phone: document.getElementById('fPhone').value.trim(),
-    rating: selectedRating,
-    message: document.getElementById('fMessage').value.trim(),
-    submittedAt: new Date().toISOString()
-  };
-
-  const key = 'response:' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-
-  try {
-    const result = await window.storage.set(key, JSON.stringify(entry), true);
-    if (!result) throw new Error('Storage returned no result');
-    document.getElementById('feedbackForm').style.display = 'none';
-    document.getElementById('successView').style.display = 'block';
-  } catch (err) {
-    console.error('Failed to save response:', err);
-    alert('Something went wrong saving your response. Please try again.');
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Submit response';
-  }
-});
-
-async function loadResponses() {
-  const listEl = document.getElementById('responsesList');
-  listEl.innerHTML = '<div class="empty">Loading responses…</div>';
-  try {
-    const listResult = await window.storage.list('response:', true);
-    const keys = (listResult && listResult.keys) ? listResult.keys : [];
-    document.getElementById('countBadge').textContent = keys.length;
-
-    if (keys.length === 0) {
-      listEl.innerHTML = '<div class="empty">No responses yet — be the first to submit one.</div>';
-      return;
+  <script src="scripts/app.js"></script>
+  <script src="scripts/{{mode}}.js"></script>
+  <script>
+    app.mode = '{{mode}}';
+    switch (app.mode) {
+      case 'authentication_with_backends':
+        app.selected = 1;
+        app.link = '';
+        break;
+      case 'authorization_client':
+        app.selected = 2;
+        app.link = '';
+        break;
+      case 'authorization_server':
+        app.selected = 3;
+        app.link = '';
+        break;
+      default:
+        app.selected = 0;
+        app.link = '';
+        break;
     }
-
-    const entries = [];
-    for (const key of keys) {
-      try {
-        const res = await window.storage.get(key, true);
-        if (res && res.value) entries.push(JSON.parse(res.value));
-      } catch (err) {
-        console.error('Failed to load key', key, err);
-      }
-    }
-
-    entries.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
-
-    listEl.innerHTML = entries.map(entry => `
-      <div class="response">
-        <div class="name">${escapeHtml(entry.name)}</div>
-        <div class="time">${new Date(entry.submittedAt).toLocaleString()} · ${escapeHtml(entry.email)}${entry.phone ? ' · ' + escapeHtml(entry.phone) : ''}</div>
-        <div class="msg">${escapeHtml(entry.message)}</div>
-        <div class="stars">${'★'.repeat(Number(entry.rating))}${'☆'.repeat(5 - Number(entry.rating))}</div>
-      </div>
-    `).join('');
-  } catch (err) {
-    console.error('Failed to load responses:', err);
-    listEl.innerHTML = '<div class="empty">Couldn\'t load responses. Please refresh and try again.</div>';
-  }
-}
-
-// Load count on initial page load
-(async () => {
-  try {
-    const listResult = await window.storage.list('response:', true);
-    document.getElementById('countBadge').textContent = (listResult && listResult.keys) ? listResult.keys.length : 0;
-  } catch (err) {
-    console.error('Failed to load initial count:', err);
-  }
-})();
-</script>
+  </script>
 </body>
 </html>
